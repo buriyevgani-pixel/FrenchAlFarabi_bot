@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>French App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root { --bg:#F7F6F2; --card:#FFFFFF; --ink:#1C1B19; --muted:#5A5852; --line:#D9D6CC; --green:#1F5C4A; --brown:#7A3E1D; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; }
+  .screen { display:none; padding: 20px; max-width: 980px; margin: 0 auto; }
+  .screen.active { display:block; }
+  header { display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
+  h1 { margin:0; font-size: 26px; font-weight: 700; }
+  .greet { font-size: 14px; color: var(--muted); }
+  .back { font: inherit; font-size: 14px; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; cursor: pointer; color: var(--ink); }
+  .grid { display:grid; gap: 16px; }
+  .grid.two { grid-template-columns: repeat(2, 1fr); }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 720px) { .grid.two, .grid.three { grid-template-columns: 1fr; } }
+  .card { display:flex; flex-direction:column; gap: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; text-align:left; font: inherit; color: inherit; cursor: pointer; min-height: 160px; width: 100%; }
+  .card:hover, .card:focus-visible { border-color: var(--green); outline: none; }
+  .card.big { min-height: 200px; padding: 28px; }
+  .tag { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--green); }
+  .tag.exam { color: var(--brown); }
+  .title { font-size: 22px; font-weight: 700; }
+  .card.big .title { font-size: 30px; }
+  .desc { font-size: 15px; color: var(--muted); }
+  .meta { margin-top:auto; font-size: 14px; color: var(--muted); }
+  .note { margin-top: 20px; font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- Screen 1: entry -->
+<section class="screen active" id="home">
+  <header>
+    <div>
+      <div class="greet" id="greet">Bonjour!</div>
+      <h1>Choose a section</h1>
+    </div>
+  </header>
+  <div class="grid two">
+    <button class="card big" onclick="show('french')" aria-label="Open French section">
+      <span class="tag">LANGUAGE</span>
+      <span class="title">French / Français</span>
+      <span class="desc">Levels A1–A2, B1–B2 and C1–C2</span>
+      <span class="meta">Progress: 0%</span>
+    </button>
+    <button class="card big" onclick="show('exams')" aria-label="Open Exams section">
+      <span class="tag exam">PREPARATION</span>
+      <span class="title">Exams</span>
+      <span class="desc">DELF, DALF and TELC practice</span>
+      <span class="meta">Practice tests: 0</span>
+    </button>
+  </div>
+</section>
+
+<!-- Screen 2: French levels -->
+<section class="screen" id="french">
+  <header>
+    <div>
+      <div class="greet">French / Français</div>
+      <h1>Choose your level</h1>
+    </div>
+    <button class="back" onclick="show('home')">← Back</button>
+  </header>
+  <div class="grid three">
+    <button class="card" aria-label="Open A1–A2 level">
+      <span class="tag">LEVEL</span>
+      <span class="title">A1–A2</span>
+      <span class="desc">Débutant · lessons, vocabulary and speaking</span>
+      <span class="meta">Progress: 0%</span>
+    </button>
+    <button class="card" aria-label="Open B1–B2 level">
+      <span class="tag">LEVEL</span>
+      <span class="title">B1–B2</span>
+      <span class="desc">Intermédiaire · lessons, vocabulary and speaking</span>
+      <span class="meta">Progress: 0%</span>
+    </button>
+    <button class="card" aria-label="Open C1–C2 level">
+      <span class="tag">LEVEL</span>
+      <span class="title">C1–C2</span>
+      <span class="desc">Avancé · lessons, vocabulary and speaking</span>
+      <span class="meta">Progress: 0%</span>
+    </button>
+  </div>
+  <p class="note">Placeholder content. Lesson counts and progress will come from your materials.</p>
+</section>
+
+<!-- Screen 3: exams -->
+<section class="screen" id="exams">
+  <header>
+    <div>
+      <div class="greet">Preparation</div>
+      <h1>Choose an exam</h1>
+    </div>
+    <button class="back" onclick="show('home')">← Back</button>
+  </header>
+  <div class="grid three">
+    <button class="card" aria-label="Open DELF preparation">
+      <span class="tag exam">DIPLOMA</span>
+      <span class="title">DELF</span>
+      <span class="desc">Diplôme d'études en langue française · A1 to B2</span>
+      <span class="meta">Practice tests: 0</span>
+    </button>
+    <button class="card" aria-label="Open DALF preparation">
+      <span class="tag exam">DIPLOMA</span>
+      <span class="title">DALF</span>
+      <span class="desc">Diplôme approfondi de langue française · C1 to C2</span>
+      <span class="meta">Practice tests: 0</span>
+    </button>
+    <button class="card" aria-label="Open TELC preparation">
+      <span class="tag exam">CERTIFICATE</span>
+      <span class="title">TELC</span>
+      <span class="desc">Telc Français · A1 to C1</span>
+      <span class="meta">Practice tests: 0</span>
+    </button>
+  </div>
+  <p class="note">Placeholder content. Exam formats and practice tests will come from your materials.</p>
+</section>
+
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    const name = tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name;
+    if (name) document.getElementById('greet').textContent = 'Bonjour, ' + name + '!';
+  }
+
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
