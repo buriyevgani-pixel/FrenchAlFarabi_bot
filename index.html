@@ -159,7 +159,8 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
     window.scrollTo(0, 0);
   }
-  if (location.hash.length > 1) show(location.hash.slice(1));
+  const startScreen = location.hash.slice(1);
+  if (['home', 'french', 'pick', 'exams'].includes(startScreen)) show(startScreen);
 </script>
 </body>
 </html>
