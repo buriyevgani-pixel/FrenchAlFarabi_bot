@@ -304,6 +304,29 @@
     document.getElementById('sections').innerHTML = parts.map(([t, c]) => '<details class="sec"' + (t === 'Grammar' ? ' open' : '') + '><summary>' + esc(t) + '</summary>' + (Array.isArray(c) ? '<ul>' + c.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p class="soon">' + esc(c) + '</p>') + '</details>').join('');
   }
 
+  // Tasks are built from the unit's own word list, so they fill in as words are added
+  function shuffle(a){ return a.slice().sort(() => Math.random() - 0.5); }
+  function renderTasks(){
+    const words = getWords();
+    const box = document.getElementById('taskwrap');
+    if (words.length < 2) { box.innerHTML = '<div class="card taskcard"><div class="empty">Add at least two words in the Words tab to unlock the tasks.</div></div>'; return; }
+    const opts = shuffle(words.map(w => w.uz)).map(u => '<option>' + esc(u) + '</option>').join('');
+    const rows = words.map((w,i) => '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;padding:6px 0"><div class="fr">' + esc(w.fr) + '</div><select class="match" data-i="' + i + '" style="font:inherit;padding:8px;border-radius:12px;border:0;background:#F7F4EE"><option value="">Choose</option>' + opts + '</select></div>').join('');
+    const typing = words.map((w,i) => '<div style="padding:8px 0"><div style="font-size:14px;color:var(--muted)">' + esc(w.uz) + ' · ' + esc(w.ru) + '</div><input class="typed" data-i="' + i + '" placeholder="Type the French" style="font:inherit;font-size:15px;padding:8px 10px;border-radius:12px;border:0;background:#F7F4EE;width:100%"></div>').join('');
+    box.innerHTML = '<div class="card taskcard" style="margin-bottom:12px"><h3>Match the meaning</h3><p>Pick the Uzbek meaning for each French word.</p>' + rows + '<div class="btnrow"><button class="btn teal" onclick="checkMatch()">Check</button></div><div id="res1" class="empty"></div></div>' +
+      '<div class="card taskcard" style="border-left-color:var(--sun)"><h3>Type the French</h3><p>Read the Uzbek and Russian, then type the French word.</p>' + typing + '<div class="btnrow"><button class="btn coral" onclick="checkTyping()">Check</button></div><div id="res2" class="empty"></div></div>';
+  }
+  function checkMatch(){
+    const words = getWords(); let ok = 0;
+    document.querySelectorAll('.match').forEach(s => { if (s.value === words[+s.dataset.i].uz) ok++; });
+    document.getElementById('res1').textContent = ok + ' of ' + words.length + ' correct';
+  }
+  function checkTyping(){
+    const words = getWords(); let ok = 0;
+    document.querySelectorAll('.typed').forEach(inp => { if (inp.value.trim().toLowerCase() === words[+inp.dataset.i].fr.toLowerCase()) ok++; });
+    document.getElementById('res2').textContent = ok + ' of ' + words.length + ' correct';
+  }
+
   function renderNav(){
     const order = ['intro', ...UNITS.map(u => u.id)];
     const label = id => id === 'intro' ? 'Introduction' : 'Unit ' + id.replace('unit','');
