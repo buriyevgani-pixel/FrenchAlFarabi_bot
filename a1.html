@@ -205,7 +205,22 @@
       { fr: 'Deux', uz: 'Ikki', ru: 'Два' },
       { fr: 'Trois', uz: 'Uch', ru: 'Три' },
       { fr: 'Quatre', uz: "To'rt", ru: 'Четыре' },
-      { fr: 'Cinq', uz: 'Besh', ru: 'Пять' }
+      { fr: 'Cinq', uz: 'Besh', ru: 'Пять' },
+      { fr: 'Salut', uz: 'Salom (norasmiy)', ru: 'Привет' },
+      { fr: 'Ça va ?', uz: 'Yaxshimisiz?', ru: 'Как дела?' },
+      { fr: 'À bientôt', uz: 'Tez orada', ru: 'До скорого' }
+    ]
+  };
+  // Original handout text and reply tasks for the introduction
+  const TEXTS = {
+    bienvenue: '<p><strong>1 · Salut !</strong></p><p>– Salut, Anna ! Ça va ?<br>– Oui, ça va bien, merci. Et toi ?<br>– Très bien, merci !</p><p><strong>2 · Au revoir</strong></p><p>– Merci, au revoir !<br>– À bientôt !</p><p><strong>3 · Les nombres</strong></p><p>un · deux · trois · quatre · cinq</p><p style="font-size:14px;color:var(--muted)">Original short dialogues written for this course. Audio will be added later.</p>'
+  };
+  const TEXT_PLACEHOLDER = document.getElementById('text').innerHTML;
+  const DIALOGUE_TASKS = {
+    bienvenue: [
+      { say: 'Salut ! Ça va ?', options: ['Ça va bien, merci.', 'Au revoir !', 'Deux, trois.'], answer: 0 },
+      { say: 'Merci beaucoup !', options: ['De rien !', 'Bonjour, madame.', 'Oui, merci.'], answer: 0 },
+      { say: 'Au revoir, à demain !', options: ['À demain !', 'Un, deux.', 'Non, merci.'], answer: 0 }
     ]
   };
   const COLORS = ['var(--coral)','var(--sun)','var(--teal)','var(--violet)','var(--sky)'];
@@ -281,6 +296,7 @@
     document.querySelectorAll('[data-speed]').forEach(x => x.classList.toggle('on', parseFloat(x.dataset.speed) === speed));
     document.getElementById('repeat').classList.toggle('on', repeat);
     render();
+    document.getElementById('text').innerHTML = TEXTS[id] || TEXT_PLACEHOLDER;
     renderNotes(s.notes || []);
     renderVocab();
     renderNav();
@@ -321,9 +337,21 @@
     const opts = shuffle(words.map(w => w.uz)).map(u => '<option>' + esc(u) + '</option>').join('');
     const rows = words.map((w,i) => '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;padding:6px 0"><div class="fr">' + esc(w.fr) + '</div><select class="match" data-i="' + i + '" style="font:inherit;padding:8px;border-radius:12px;border:0;background:#F7F4EE"><option value="">Choose</option>' + opts + '</select></div>').join('');
     const typing = words.map((w,i) => '<div style="padding:8px 0"><div style="font-size:14px;color:var(--muted)">' + esc(w.uz) + ' · ' + esc(w.ru) + '</div><input class="typed" data-i="' + i + '" placeholder="Type the French" style="font:inherit;font-size:15px;padding:8px 10px;border-radius:12px;border:0;background:#F7F4EE;width:100%"></div>').join('');
-    box.innerHTML = '<div class="card taskcard" style="margin-bottom:12px"><h3>Match the meaning</h3><p>Pick the Uzbek meaning for each French word.</p>' + rows + '<div class="btnrow"><button class="btn teal" onclick="checkMatch()">Check</button></div><div id="res1" class="empty"></div></div>' +
+    box.innerHTML = replyCard() + '<div class="card taskcard" style="margin-bottom:12px"><h3>Match the meaning</h3><p>Pick the Uzbek meaning for each French word.</p>' + rows + '<div class="btnrow"><button class="btn teal" onclick="checkMatch()">Check</button></div><div id="res1" class="empty"></div></div>' +
       '<div class="card taskcard" style="border-left-color:var(--sun)"><h3>Type the French</h3><p>Read the Uzbek and Russian, then type the French word.</p>' + typing + '<div class="btnrow"><button class="btn coral" onclick="checkTyping()">Check</button></div><div id="res2" class="empty"></div></div>';
   }
+  function replyCard(){
+    const items = DIALOGUE_TASKS[currentUnit];
+    if (!items) return '';
+    const rows = items.map((d,i) => '<div style="padding:8px 0"><div class="fr">' + esc(d.say) + '</div><select class="reply" data-i="' + i + '" style="font:inherit;padding:8px;border-radius:12px;border:0;background:#F7F4EE;width:100%;margin-top:6px"><option value="">Choose a reply</option>' + d.options.map(o => '<option>' + esc(o) + '</option>').join('') + '</select></div>').join('');
+    return '<div class="card taskcard" style="margin-bottom:12px;border-left-color:var(--violet)"><h3>Choose the reply</h3><p>Pick the answer that fits each line.</p>' + rows + '<div class="btnrow"><button class="btn sky" onclick="checkReply()">Check</button></div><div id="res3" class="empty"></div></div>';
+  }
+  function checkReply(){
+    const items = DIALOGUE_TASKS[currentUnit] || []; let ok = 0;
+    document.querySelectorAll('.reply').forEach(sel => { const d = items[+sel.dataset.i]; if (sel.value === d.options[d.answer]) ok++; });
+    document.getElementById('res3').textContent = ok + ' of ' + items.length + ' correct';
+  }
+
   function checkMatch(){
     const words = getWords(); let ok = 0;
     document.querySelectorAll('.match').forEach(s => { if (s.value === words[+s.dataset.i].uz) ok++; });
