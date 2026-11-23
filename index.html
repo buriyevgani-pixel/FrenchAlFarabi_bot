@@ -67,7 +67,7 @@
     <button class="back" onclick="show('home')">← Back</button>
   </header>
   <div class="grid three">
-    <button class="card" aria-label="Open A1–A2 level" onclick="location.href='a1.html'">
+    <button class="card" aria-label="Open A1–A2 level" onclick="show('pick')">
       <span class="tag">LEVEL</span>
       <span class="title">A1–A2</span>
       <span class="desc">Débutant · lessons, vocabulary and speaking</span>
@@ -87,6 +87,31 @@
     </button>
   </div>
   <p class="note">Placeholder content. Lesson counts and progress will come from your materials.</p>
+</section>
+
+<!-- Screen 2b: A1 or A2 -->
+<section class="screen" id="pick">
+  <header>
+    <div>
+      <div class="greet">French / Français · A1–A2</div>
+      <h1>Choose a course</h1>
+    </div>
+    <button class="back" onclick="show('french')">← Back</button>
+  </header>
+  <div class="grid two">
+    <a class="card big" href="a1.html">
+      <span class="tag">COURSE</span>
+      <span class="title">A1</span>
+      <span class="desc">Introduction and Units 1–10</span>
+      <span class="meta">Progress: 0%</span>
+    </a>
+    <a class="card big" href="a2.html">
+      <span class="tag">COURSE</span>
+      <span class="title">A2</span>
+      <span class="desc">Introduction and Units 1–12</span>
+      <span class="meta">Progress: 0%</span>
+    </a>
+  </div>
 </section>
 
 <!-- Screen 3: exams -->
@@ -134,6 +159,7 @@
     document.querySelectorAll('.screen').forEach(s => s.classList.toggle('active', s.id === id));
     window.scrollTo(0, 0);
   }
+  if (location.hash.length > 1) show(location.hash.slice(1));
 </script>
 </body>
 </html>
