@@ -74,6 +74,10 @@
   .taskcard h3 { margin: 0 0 6px; font-size: 16px; }
   .taskcard p { margin: 0; color: var(--muted); font-size: 14px; }
   .empty { color: var(--muted); font-size: 14px; padding: 8px 0; }
+  details.sec { background:#fff; border-radius:18px; padding:14px 18px; margin-top:12px; box-shadow: 0 6px 18px rgba(30,27,75,.06); }
+  details.sec summary { font-weight:800; font-size:16px; cursor:pointer; }
+  details.sec ul { margin:10px 0 0; padding-left:20px; line-height:1.8; font-size:15px; }
+  .soon { color: var(--muted); font-size:14px; margin:8px 0 0; }
   .status { font-size: 12px; color: var(--muted); margin-top: 14px; text-align: right; font-weight: 600; }
 </style>
 </head>
@@ -133,6 +137,7 @@
       <p>Example: <span class="hl" data-fr="exemple" data-pos="n" data-uz="misol" data-ru="пример">exemple</span> of a highlighted word.</p>
       <p style="font-size:14px;color:var(--muted)">Placeholder only. The real handout text will be added later.</p>
     </div>
+    <div id="sections"></div>
     <div class="card" style="margin-top:14px">
       <div class="section-title" style="margin-top:0">My notes</div>
       <textarea class="note-in" id="note" placeholder="Add a rule or reminder for this unit…"></textarea>
@@ -267,7 +272,7 @@
   function openUnit(id){
     currentUnit = id;
     const title = id === 'bienvenue' ? 'Bienvenue' : 'Unit ' + id.replace('unit','');
-    document.getElementById('utitle').textContent = title;
+    document.getElementById('utitle').textContent = UNIT_INFO[id].name;
     document.getElementById('ucrumb').textContent = 'French · A1 · ' + title;
     pause();
     const s = readState();
@@ -278,9 +283,32 @@
     renderNotes(s.notes || []);
     renderVocab();
     renderNav();
+    renderSections(id);
     // reset to Read & Listen
     document.querySelector('.tab[data-tab="read"]').click();
     show('unit');
+  }
+
+  // Unit content outline: grammar points per unit, plus the other sections every unit has
+  const SECTION_NAMES = ['Video', 'Communication', 'Vocabulary & phonics', 'Cultural documents', 'Mediation workshop'];
+  const UNIT_INFO = {
+    bienvenue: { name: 'Bienvenue', grammar: ['Alphabet', 'Numbers 0–69', 'Classroom instructions', "Identification: C'est / Il est"] },
+    unit1: { name: 'Je suis…', grammar: ['Subject pronouns: je, tu, il/elle/on, nous, vous, ils/elles', "Present tense of être and s'appeler", "Definite articles: le, la, l', les", 'Gender and number of nouns and adjectives (nationalities, professions)'] },
+    unit2: { name: 'Près de moi', grammar: ['Indefinite articles: un, une, des', 'Present tense of avoir and -er verbs', 'Simple negation: ne… pas', 'Possessive adjectives: mon, ma, mes…', 'Il y a (there is / there are)'] },
+    unit3: { name: 'Qu’est-ce qu’on mange ?', grammar: ["Partitive articles: du, de la, de l', des, and quantities", 'Present tense of manger, boire, prendre, faire', 'Expressing quantity: un peu de, beaucoup de…'] },
+    unit4: { name: 'C’est où ?', grammar: ['Prepositions of place: sur, sous, dans, devant, derrière, à côté de…', "Contracted articles: au, à la, à l', aux / du, de la, de l', des", 'Questions: où, quand, comment, combien, pourquoi, est-ce que', 'Present tense of aller and venir'] },
+    unit5: { name: 'C’est tendance !', grammar: ['Demonstrative adjectives: ce, cet, cette, ces', 'Adjective agreement and placement (colours, shapes, materials)', "Direct object pronouns: le, la, l', les or stressed pronouns: moi, toi, lui…", 'Present tense of mettre, porter, acheter, préférer'] },
+    unit6: { name: 'Qu’est-ce qu’on fait aujourd’hui ?', grammar: ['Reflexive (pronominal) verbs in the present', 'Expressing frequency: parfois, souvent, jamais…', 'Near future: le futur proche', 'Present tense of sortir, se détendre, pouvoir, vouloir'] },
+    unit7: { name: 'Chez moi !', grammar: ['Past tense (passé composé) with avoir (1)', 'Prepositions of place (2)', 'Obligation and prohibition: il faut + infinitive; the imperative', "Direct object pronouns: le, la, l', les", 'Verb: connaître'] },
+    unit8: { name: 'En forme !', grammar: ['Past tense (passé composé) with avoir (2) and with être (je suis allé(e))', 'The pronoun y', 'Obligation and prohibition (2): devoir', 'Giving advice', 'Verb: boire'] },
+    unit9: { name: 'Bonnes vacances !', grammar: ['Comparisons: moins / aussi / plus + adjective + que', 'Prepositions before country names: au, en, aux', 'Past tense (passé composé) with être (aller)', "Imperfect (imparfait) for descriptions: c'était, il y avait, il faisait"] },
+    unit10: { name: 'Au travail !', grammar: ["Indirect object pronouns: me, m', te, t', lui, nous, vous, leur",'Duration and continuation: depuis, pendant…', 'Relative pronouns: qui and que', 'The imperative'] }
+  };
+  function renderSections(id){
+    const info = UNIT_INFO[id];
+    const grammar = '<details class="sec" open><summary>Grammar</summary><ul>' + info.grammar.map(g => '<li>' + esc(g) + '</li>').join('') + '</ul></details>';
+    const others = SECTION_NAMES.map(n => '<details class="sec"><summary>' + esc(n) + '</summary><p class="soon">Content will be added later.</p></details>').join('');
+    document.getElementById('sections').innerHTML = grammar + others;
   }
 
   function renderNav(){
